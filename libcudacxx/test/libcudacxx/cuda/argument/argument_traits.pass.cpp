@@ -67,6 +67,8 @@ TEST_FUNC void test()
   static_assert(!cuda::args::__is_sequence_v<cuda::std::pair<float, int>>);
   static_assert(!cuda::args::__is_sequence_v<cuda::std::tuple<float, int>>);
   static_assert(!cuda::args::__is_sequence_v<cuda::std::optional<int>>);
+  static_assert(!cuda::args::__is_sequence_v<const cuda::std::optional<int>&>);
+  static_assert(!cuda::args::__is_sequence_v<cuda::std::optional<int&>>);
   static_assert(!cuda::args::__is_sequence_v<cuda::std::expected<int, int>>);
 
   // iterators and pointers can be sequences if they are at least random access

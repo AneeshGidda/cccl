@@ -25,16 +25,21 @@
 #include <cuda/std/__concepts/invocable.h>
 #include <cuda/std/__functional/invoke.h>
 #include <cuda/std/__fwd/optional.h>
+#include <cuda/std/__iterator/wrap_iter.h>
 #include <cuda/std/__memory/addressof.h>
 #include <cuda/std/__optional/bad_optional_access.h>
 #include <cuda/std/__optional/nullopt.h>
 #include <cuda/std/__optional/optional_base.h>
+#include <cuda/std/__ranges/enable_borrowed_range.h>
+#include <cuda/std/__ranges/enable_view.h>
 #include <cuda/std/__type_traits/is_array.h>
 #include <cuda/std/__type_traits/is_constructible.h>
 #include <cuda/std/__type_traits/is_convertible.h>
 #include <cuda/std/__type_traits/is_copy_constructible.h>
+#include <cuda/std/__type_traits/is_object.h>
 #include <cuda/std/__type_traits/is_reference.h>
 #include <cuda/std/__type_traits/is_same.h>
+#include <cuda/std/__type_traits/is_unbounded_array.h>
 #include <cuda/std/__type_traits/reference_constructs_from_temporary.h>
 #include <cuda/std/__type_traits/remove_cvref.h>
 #include <cuda/std/__type_traits/remove_reference.h>
@@ -47,8 +52,22 @@
 
 _CCCL_BEGIN_NAMESPACE_CUDA_STD
 
+// [optional.ref.iterators]: iterator is present only if _Tp is an object type other than an array of unknown bound
 template <class _Tp>
-class optional<_Tp&>
+inline constexpr bool __optional_ref_has_iterator = is_object_v<_Tp> && !is_unbounded_array_v<_Tp>;
+
+template <class _Tp, bool = __optional_ref_has_iterator<_Tp>>
+struct __optional_ref_iterator_base
+{};
+
+template <class _Tp>
+struct __optional_ref_iterator_base<_Tp, true>
+{
+  using iterator = __wrap_iter<_Tp*>;
+};
+
+template <class _Tp>
+class optional<_Tp&> : public __optional_ref_iterator_base<_Tp>
 {
   using __raw_type _CCCL_NODEBUG = remove_reference_t<_Tp>;
   __raw_type* __value_           = nullptr;
@@ -244,6 +263,20 @@ public:
     return ::cuda::std::swap(__value_, __rhs.__value_);
   }
 
+  _CCCL_TEMPLATE(class _Up = _Tp)
+  _CCCL_REQUIRES(__optional_ref_has_iterator<_Up>)
+  [[nodiscard]] _CCCL_API constexpr __wrap_iter<_Up*> begin() const noexcept
+  {
+    return __wrap_iter<_Up*>{__value_};
+  }
+
+  _CCCL_TEMPLATE(class _Up = _Tp)
+  _CCCL_REQUIRES(__optional_ref_has_iterator<_Up>)
+  [[nodiscard]] _CCCL_API constexpr __wrap_iter<_Up*> end() const noexcept
+  {
+    return begin() + has_value();
+  }
+
   _CCCL_API constexpr _Tp* operator->() const noexcept
   {
     _CCCL_ASSERT(__value_ != nullptr, "optional operator-> called on a disengaged value");
@@ -345,6 +378,17 @@ public:
 };
 
 _CCCL_END_NAMESPACE_CUDA_STD
+
+_CCCL_BEGIN_NAMESPACE_CUDA_STD_RANGES
+
+// Repeated from optional.h, because this header can be included without it
+template <class _Tp>
+inline constexpr bool enable_view<optional<_Tp&>> = true;
+
+template <class _Tp>
+inline constexpr bool enable_borrowed_range<optional<_Tp&>> = true;
+
+_CCCL_END_NAMESPACE_CUDA_STD_RANGES
 
 #include <cuda/std/__cccl/epilogue.h>
 

@@ -26,6 +26,7 @@
 #include <cuda/std/__algorithm/max_element.h>
 #include <cuda/std/__algorithm/min_element.h>
 #include <cuda/std/__cccl/assert.h>
+#include <cuda/std/__fwd/optional.h>
 #include <cuda/std/__iterator/iterator_traits.h>
 #include <cuda/std/__iterator/readable_traits.h>
 #include <cuda/std/__ranges/concepts.h>
@@ -80,10 +81,12 @@ using __element_type_of_t _CCCL_NODEBUG = typename __element_type_of<::cuda::std
 // __is_sequence_v
 // =====================================================================
 
+// optional is a range of at most one element (P3168R2), but it is passed as a single value
 template <class _Tp>
 inline constexpr bool __is_sequence_v =
-  (::cuda::std::is_array_v<::cuda::std::remove_cvref_t<_Tp>> || ::cuda::std::ranges::range<_Tp>)
-  || ::cuda::std::__has_random_access_traversal<_Tp>;
+  !::cuda::std::__is_cuda_std_optional_v<::cuda::std::remove_cvref_t<_Tp>>
+  && (::cuda::std::is_array_v<::cuda::std::remove_cvref_t<_Tp>> || ::cuda::std::ranges::range<_Tp>
+      || ::cuda::std::__has_random_access_traversal<_Tp>);
 
 // =====================================================================
 // constant

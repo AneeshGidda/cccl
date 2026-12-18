@@ -40,6 +40,7 @@
 #include <cuda/std/cstddef>
 #include <cuda/std/inplace_vector>
 #include <cuda/std/iterator>
+#include <cuda/std/optional>
 #include <cuda/std/ranges>
 #include <cuda/std/span>
 
@@ -77,6 +78,10 @@ static_assert(cuda::std::format_kind<recursive_range> == cuda::std::range_format
 static_assert(cuda::std::format_kind<cuda::std::array<int, 1>> == cuda::std::range_format::sequence);
 static_assert(cuda::std::format_kind<cuda::std::span<int>> == cuda::std::range_format::sequence);
 static_assert(cuda::std::format_kind<cuda::std::inplace_vector<int, 1>> == cuda::std::range_format::sequence);
+
+// [optional.syn]
+static_assert(cuda::std::format_kind<cuda::std::optional<int>> == cuda::std::range_format::disabled);
+static_assert(cuda::std::format_kind<cuda::std::optional<int&>> == cuda::std::range_format::disabled);
 
 #if _CCCL_HAS_HOST_STD_LIB()
 #  if __has_include(<filesystem>)

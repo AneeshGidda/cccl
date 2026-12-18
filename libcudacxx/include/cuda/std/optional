@@ -29,6 +29,13 @@
 #include <cuda/std/__optional/optional_base.h>
 #include <cuda/std/__optional/optional_ref.h>
 #include <cuda/std/version>
+
+// [iterator.range]
+#include <cuda/std/__iterator/access.h>
+#include <cuda/std/__iterator/data.h>
+#include <cuda/std/__iterator/empty.h>
+#include <cuda/std/__iterator/reverse_access.h>
+#include <cuda/std/__iterator/size.h>
 // IWYU pragma: end_exports
 
 #endif // _CUDA_STD_OPTIONAL

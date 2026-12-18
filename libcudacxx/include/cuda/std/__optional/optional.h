@@ -25,10 +25,12 @@
 #include <cuda/std/__concepts/invocable.h>
 #include <cuda/std/__functional/invoke.h>
 #include <cuda/std/__fwd/optional.h>
+#include <cuda/std/__iterator/wrap_iter.h>
 #include <cuda/std/__memory/addressof.h>
 #include <cuda/std/__optional/bad_optional_access.h>
 #include <cuda/std/__optional/nullopt.h>
 #include <cuda/std/__optional/optional_base.h>
+#include <cuda/std/__ranges/enable_view.h>
 #include <cuda/std/__type_traits/add_pointer.h>
 #include <cuda/std/__type_traits/enable_if.h>
 #include <cuda/std/__type_traits/is_convertible.h>
@@ -101,7 +103,9 @@ class optional : private __optional_move_assign_base<_Tp>
   friend class optional;
 
 public:
-  using value_type = _Tp;
+  using value_type     = _Tp;
+  using iterator       = __wrap_iter<_Tp*>;
+  using const_iterator = __wrap_iter<const _Tp*>;
 
 private:
   // Disable the reference extension using this static assert.
@@ -297,6 +301,26 @@ public:
         __opt.reset();
       }
     }
+  }
+
+  [[nodiscard]] _CCCL_API constexpr iterator begin() noexcept
+  {
+    return iterator{get_ptr()};
+  }
+
+  [[nodiscard]] _CCCL_API constexpr const_iterator begin() const noexcept
+  {
+    return const_iterator{get_ptr()};
+  }
+
+  [[nodiscard]] _CCCL_API constexpr iterator end() noexcept
+  {
+    return begin() + this->has_value();
+  }
+
+  [[nodiscard]] _CCCL_API constexpr const_iterator end() const noexcept
+  {
+    return begin() + this->has_value();
   }
 
   _CCCL_API constexpr add_pointer_t<value_type const> operator->() const
@@ -864,6 +888,13 @@ swap(optional<_Tp>& __x, optional<_Tp>& __y) noexcept(noexcept(__x.swap(__y)))
 }
 
 _CCCL_END_NAMESPACE_CUDA_STD
+
+_CCCL_BEGIN_NAMESPACE_CUDA_STD_RANGES
+
+template <class _Tp>
+inline constexpr bool enable_view<optional<_Tp>> = true;
+
+_CCCL_END_NAMESPACE_CUDA_STD_RANGES
 
 _CCCL_DIAG_POP
 
